@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+
+# Private AMORC source PDFs (never commit to Git)
+source_pdfs/
+
+# Python ETL environment
+etl/.venv/
+etl/__pycache__/
+etl/**/__pycache__/
+etl/.pytest_cache/
+*.pyc
+
+# Local env & logs
+.env
+.env.*
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

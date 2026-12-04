@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="parchment"] {
+  --bg-canvas: #faf7f0;
+  --bg-surface: #f4efe4;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #ebe3d3;
+  --text-primary: #1f1d1a;
+  --text-secondary: #534c43;
+  --text-muted: #787066;
+  --border-subtle: #e2d8c5;
+  --border-strong: #c8bba4;
+  --accent-gold: #b8860b;
+  --accent-primary: #0f766e;
+  --degree-accent: #0f766e;
+  --highlight-gold: rgba(234, 179, 8, 0.25);
+  --highlight-teal: rgba(20, 184, 166, 0.22);
+  --highlight-violet: rgba(139, 92, 246, 0.22);
+  --highlight-rose: rgba(244, 63, 94, 0.22);
+}
+
+[data-theme="sepia"] {
+  --bg-canvas: #f2e8d5;
+  --bg-surface: #eadcc4;
+  --bg-elevated: #f8f1e4;
+  --bg-subtle: #e0cfb3;
+  --text-primary: #2b2118;
+  --text-secondary: #5c4938;
+  --text-muted: #7e6854;
+  --border-subtle: #d5c3a5;
+  --border-strong: #b9a17d;
+  --accent-gold: #9a6d09;
+  --accent-primary: #0f766e;
+  --degree-accent: #0f766e;
+  --highlight-gold: rgba(217, 119, 6, 0.25);
+  --highlight-teal: rgba(13, 148, 136, 0.22);
+  --highlight-violet: rgba(124, 58, 237, 0.2);
+  --highlight-rose: rgba(225, 29, 72, 0.2);
+}
+
+[data-theme="midnight"] {
+  --bg-canvas: #0e1117;
+  --bg-surface: #151a23;
+  --bg-elevated: #1b222e;
+  --bg-subtle: #222b3a;
+  --text-primary: #e6dfd3;
+  --text-secondary: #b5ad9f;
+  --text-muted: #847d72;
+  --border-subtle: #273142;
+  --border-strong: #3a475e;
+  --accent-gold: #c9a45c;
+  --accent-primary: #2dd4bf;
+  --degree-accent: #2dd4bf;
+  --highlight-gold: rgba(201, 164, 92, 0.28);
+  --highlight-teal: rgba(45, 212, 191, 0.22);
+  --highlight-violet: rgba(167, 139, 250, 0.24);
+  --highlight-rose: rgba(251, 113, 133, 0.24);
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-serif-reading {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}

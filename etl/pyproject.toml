@@ -1,0 +1,14 @@
+[project]
+name = "amorc-etl"
+version = "0.1.0"
+description = "Python ETL ingestion pipeline for AMORC Digital Sanctum"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "pymupdf>=1.24.10",
+    "pillow>=10.4.0",
+    "pydantic>=2.9.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
