@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { getVaultDb } from "@/lib/client-db";
+import { ALL_LABS } from "@/lib/labs-registry";
 import { MeditationTimer } from "./MeditationTimer";
 import { SummaryFlashcards, type SummaryCardItem } from "./SummaryFlashcards";
 import { cn } from "@/lib/utils";
@@ -118,7 +119,7 @@ export function PracticeStudioClient({
             { id: "directory", label: `All Practices (${practices.length})`, icon: Sparkles },
             { id: "timer", label: "Sanctum Timer", icon: Timer },
             { id: "review", label: `Summary Flashcards (${summaryCards.length})`, icon: BookOpen },
-            { id: "labs", label: "Interactive Labs (3)", icon: Flame },
+            { id: "labs", label: `Interactive Labs (${ALL_LABS.length})`, icon: Flame },
           ].map((t) => (
             <button
               key={t.id}
@@ -150,41 +151,31 @@ export function PracticeStudioClient({
         {tab === "review" && <SummaryFlashcards cards={summaryCards} />}
 
         {tab === "labs" && (
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              {
-                slug: "cosmic-keyboard",
-                title: "Cosmic Keyboard of Spirit",
-                degree: "Degree 1 · No. 3",
-                desc: "Interactive upright vibratory staircase from Earth/Matter to Spirit Energy with live Web Audio 7-note musical scale and 7-color visible spectrum.",
-              },
-              {
-                slug: "wave-vibration",
-                title: "Wave & Vibration Simulator",
-                degree: "Degree 1 · No. 2",
-                desc: "Interactive wave canvas exploring Frequency (F), Period (T = 1/F), Wavelength (L = C/F), and Amplitude.",
-              },
-              {
-                slug: "theosophical-reduction",
-                title: "Pythagorean Polarity Lab",
-                degree: "Degree 1 · No. 3",
-                desc: "Live theosophical digit reducer (9 = 0) and self-checking worksheet for all 6 Degree 1 frequency exercises.",
-              },
-            ].map((lab) => (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {ALL_LABS.map((lab) => (
               <Link
                 key={lab.slug}
                 href={`/practice/labs/${lab.slug}`}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 transition hover:border-[var(--accent-gold)]"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 transition hover:-translate-y-0.5 hover:border-[var(--accent-gold)] hover:shadow-md"
               >
+                <div
+                  className="absolute inset-x-0 top-0 h-1"
+                  style={{ backgroundColor: lab.accentColor }}
+                />
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
-                    {lab.degree}
-                  </span>
-                  <h3 className="font-display mt-1.5 text-2xl font-semibold text-[var(--text-primary)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+                      {lab.degreeBadge}
+                    </span>
+                    <span className="rounded-full bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                      {lab.category}
+                    </span>
+                  </div>
+                  <h3 className="font-display mt-2 text-2xl font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-gold)]">
                     {lab.title}
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {lab.desc}
+                    {lab.shortDesc}
                   </p>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)]">

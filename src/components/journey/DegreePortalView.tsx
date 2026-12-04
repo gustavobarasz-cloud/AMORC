@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getVaultDb } from "@/lib/client-db";
+import { getLabsForLessonSlug } from "@/lib/labs-registry";
 
 export interface DegreePortalLesson {
   id: string;
@@ -183,7 +184,7 @@ export function DegreePortalView({ degree }: DegreePortalProps) {
                             {les.numberLabel}
                           </span>
                           <div className="flex items-center gap-1.5">
-                            {les.interactiveLabSlug && (
+                            {(les.interactiveLabSlug || getLabsForLessonSlug(les.slug).length > 0) && (
                               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--highlight-gold)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-gold)]">
                                 <Flame className="h-3 w-3" /> Interactive Lab
                               </span>

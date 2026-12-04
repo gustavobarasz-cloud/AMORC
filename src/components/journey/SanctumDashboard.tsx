@@ -10,12 +10,16 @@ import {
   CheckCircle2,
   Compass,
   Flame,
+  Headphones,
   NotebookPen,
   Network,
+  Quote,
   Sparkles,
+  Sun,
   Unlock,
 } from "lucide-react";
 import { getVaultDb } from "@/lib/client-db";
+import { ALL_LABS } from "@/lib/labs-registry";
 import { useSanctumPreferences } from "@/components/layout/ThemeProvider";
 import { cn } from "@/lib/utils";
 
@@ -57,12 +61,31 @@ export interface DashboardStats {
   sourceFiles: number;
 }
 
+export interface DailyIlluminationData {
+  quote: {
+    authorName: string;
+    authorEra: string | null;
+    quoteText: string;
+    lessonSlug: string;
+    lessonTitle: string;
+    degreeTitle: string;
+  } | null;
+  principle: {
+    principleText: string;
+    lessonSlug: string;
+    lessonTitle: string;
+    degreeTitle: string;
+  } | null;
+}
+
 export function SanctumDashboard({
   sections,
   stats,
+  dailyIllumination,
 }: {
   sections: DashboardSectionItem[];
   stats: DashboardStats;
+  dailyIllumination?: DailyIlluminationData;
 }) {
   const { prefs, setPacingMode } = useSanctumPreferences();
   const [selectedSectionSlug, setSelectedSectionSlug] = useState<string>("all");
@@ -91,17 +114,46 @@ export function SanctumDashboard({
     0
   );
 
-  const practiceLogsCount = useLiveQuery(
+  const practiceLogs = useLiveQuery(
     async () => {
       try {
-        return await getVaultDb().practiceLogs.count();
+        return await getVaultDb().practiceLogs.toArray();
       } catch {
-        return 0;
+        return [];
       }
     },
     [],
-    0
+    []
   );
+  const practiceLogsCount = practiceLogs.length;
+
+  const totalPracticeMinutes = useMemo(
+    () => practiceLogs.reduce((acc, l) => acc + (l.durationMinutes || 0), 0),
+    [practiceLogs]
+  );
+
+  const studyStreakDays = useMemo(() => {
+    const days = new Set<string>();
+    for (const p of progressRows) {
+      if (p.lastReadAt) days.add(p.lastReadAt.slice(0, 10));
+    }
+    for (const pl of practiceLogs) {
+      if (pl.performedAt) days.add(pl.performedAt.slice(0, 10));
+    }
+    if (days.size === 0) return 0;
+    let streak = 0;
+    const cursor = new Date();
+    for (let i = 0; i < 60; i++) {
+      const key = cursor.toISOString().slice(0, 10);
+      if (days.has(key)) {
+        streak++;
+      } else if (i > 0) {
+        break;
+      }
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  }, [progressRows, practiceLogs]);
 
   const dueReviewsCount = useLiveQuery(
     async () => {
@@ -151,6 +203,16 @@ export function SanctumDashboard({
     [progressRows]
   );
 
+  const alchemicalRank = useMemo(() => {
+    const xp = completedCount * 10 + practiceLogsCount * 15 + reflectionsCount * 10;
+    if (xp >= 1500) return { title: "Illuminatus", nextTitle: "Mastery", xp, pct: 100 };
+    if (xp >= 700) return { title: "Veiled Adept", nextTitle: "Illuminatus", xp, pct: Math.round(((xp - 700) / 800) * 100) };
+    if (xp >= 300) return { title: "Temple Initiate", nextTitle: "Veiled Adept", xp, pct: Math.round(((xp - 300) / 400) * 100) };
+    if (xp >= 100) return { title: "Neophyte", nextTitle: "Temple Initiate", xp, pct: Math.round(((xp - 100) / 200) * 100) };
+    if (xp >= 20) return { title: "Postulant", nextTitle: "Neophyte", xp, pct: Math.round(((xp - 20) / 80) * 100) };
+    return { title: "Seeker at the Portal", nextTitle: "Postulant", xp, pct: Math.round((xp / 20) * 100) };
+  }, [completedCount, practiceLogsCount, reflectionsCount]);
+
   const continueLesson = useMemo(() => {
     // Most recently read in-progress lesson, else first unread lesson
     const sorted = [...progressRows].sort((a, b) =>
@@ -184,7 +246,23 @@ export function SanctumDashboard({
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
       {/* Hero Sanctum Header */}
       <section className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+        {/* Sacred Geometry Ambient SVG Backdrop */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 400 400"
+          className="pointer-events-none absolute -right-20 -top-20 h-96 w-96 opacity-[0.06] text-[var(--accent-gold)]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        >
+          <circle cx="200" cy="200" r="160" />
+          <circle cx="200" cy="200" r="112" />
+          <polygon points="200,40 340,280 60,280" />
+          <polygon points="200,360 340,120 60,120" />
+          <rect x="88" y="88" width="224" height="224" />
+        </svg>
+
+        <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="space-y-5 lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-gold)]/40 bg-[var(--bg-elevated)] px-3.5 py-1 text-xs font-medium tracking-wider uppercase text-[var(--accent-gold)]">
               <Compass className="h-3.5 w-3.5" />
@@ -363,64 +441,113 @@ export function SanctumDashboard({
         </Link>
       </section>
 
-      {/* Signature Interactive Labs Highlight */}
-      <section className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+      {/* Alchemical Mastery & Daily Illumination */}
+      <section className="mt-6 grid gap-4 lg:grid-cols-12">
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 lg:col-span-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+                Alchemical Rank
+              </span>
+              <h2 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
+                {alchemicalRank.title}
+              </h2>
+            </div>
+            <div className="text-right">
+              <span className="font-mono-tech text-lg font-bold text-[var(--accent-primary)]">
+                {studyStreakDays}d
+              </span>
+              <span className="block text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                Study Streak
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-1.5">
+            <div className="flex justify-between text-xs text-[var(--text-secondary)]">
+              <span>{alchemicalRank.xp} Mastery XP · {totalPracticeMinutes} min practiced</span>
+              <span>Next: {alchemicalRank.nextTitle}</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[var(--accent-gold)] to-[var(--accent-primary)] transition-all"
+                style={{ width: `${Math.max(4, alchemicalRank.pct)}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {dailyIllumination?.quote && (
+          <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 lg:col-span-7">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+                <Sun className="h-3.5 w-3.5" /> Daily Illumination · {dailyIllumination.quote.degreeTitle}
+              </span>
+              <Link
+                href={`/read/${dailyIllumination.quote.lessonSlug}`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] hover:underline"
+              >
+                Read Monograph <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <blockquote className="font-serif-reading mt-2.5 line-clamp-3 border-l-2 border-[var(--accent-gold)] pl-3.5 italic text-sm leading-relaxed text-[var(--text-primary)]">
+              <Quote className="mr-1 inline h-3 w-3 text-[var(--accent-gold)]" />
+              {dailyIllumination.quote.quoteText}
+            </blockquote>
+            <p className="mt-2 text-right text-xs font-medium text-[var(--text-muted)]">
+              — {dailyIllumination.quote.authorName}
+              {dailyIllumination.quote.authorEra ? ` (${dailyIllumination.quote.authorEra})` : ""}
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Signature Interactive Labs Showcase (All 7 Labs) */}
+      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
-              Interactive Mystical &amp; Scientific Labs
+              7 Interactive Mystical &amp; Scientific Labs
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              Static diagrams transformed into hands-on simulations &amp; self-checking worksheets.
+              Candle gazing, sacred vowel cymatics, psychic centers atlas, wave simulation, and active recall — plus Listen Mode inside every lesson.
             </p>
           </div>
-          <Link
-            href="/practice"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-primary)] hover:underline"
-          >
-            Open Practice Studio <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-3">
+            <span className="hidden items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-gold)] sm:inline-flex">
+              <Headphones className="h-3 w-3" /> Audiobook + Ambient Audio
+            </span>
+            <Link
+              href="/practice?tab=labs"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-primary)] hover:underline"
+            >
+              Open Practice Studio <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {[
-            {
-              slug: "cosmic-keyboard",
-              title: "Cosmic Keyboard of Spirit",
-              badge: "Degree 1 · No. 3",
-              desc: "Explore all 15 vibratory octaves from Matter to Spirit Energy with playable musical scale & color spectrum.",
-            },
-            {
-              slug: "wave-vibration",
-              title: "Wave & Vibration Simulator",
-              badge: "Degree 1 · No. 2",
-              desc: "Manipulate Frequency (F), Period (T), Wavelength (L = C/F), and Amplitude in real time.",
-            },
-            {
-              slug: "theosophical-reduction",
-              title: "Pythagorean Polarity Lab",
-              badge: "Degree 1 · No. 3",
-              desc: "Interactive theosophical digit reducer (9 = 0) and self-checking polarity worksheet.",
-            },
-          ].map((lab) => (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {ALL_LABS.map((lab) => (
             <Link
               key={lab.slug}
               href={`/practice/labs/${lab.slug}`}
-              className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 transition hover:border-[var(--accent-gold)]"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--accent-gold)]"
             >
+              <div
+                className="absolute inset-x-0 top-0 h-0.5"
+                style={{ backgroundColor: lab.accentColor }}
+              />
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-gold)]">
-                    <Flame className="h-3 w-3" /> {lab.badge}
-                  </span>
-                </div>
-                <h3 className="font-display mt-1.5 text-lg font-semibold text-[var(--text-primary)]">
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+                  <Flame className="h-3 w-3" /> {lab.degreeBadge}
+                </span>
+                <h3 className="font-display mt-1.5 text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-gold)]">
                   {lab.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {lab.desc}
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {lab.shortDesc}
                 </p>
               </div>
-              <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)]">
+              <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-primary)]">
                 Launch Lab <ArrowRight className="h-3 w-3" />
               </span>
             </Link>

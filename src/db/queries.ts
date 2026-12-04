@@ -355,6 +355,45 @@ export async function getPreSanctumSummaryCards(lessonSlugs: string[]) {
     .limit(8);
 }
 
+export async function getDailyIllumination() {
+  const db = getDb();
+  const daySeed = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+
+  const [concRows, sumRows] = await Promise.all([
+    db
+      .select({
+        authorName: concurrences.authorName,
+        authorEra: concurrences.authorEra,
+        quoteText: concurrences.quoteText,
+        lessonSlug: lessons.slug,
+        lessonTitle: lessons.title,
+        degreeTitle: degrees.title,
+      })
+      .from(concurrences)
+      .innerJoin(lessons, eq(concurrences.lessonId, lessons.id))
+      .innerJoin(degrees, eq(lessons.degreeId, degrees.id))
+      .limit(120),
+    db
+      .select({
+        principleText: summaryCards.principleText,
+        lessonSlug: lessons.slug,
+        lessonTitle: lessons.title,
+        degreeTitle: degrees.title,
+      })
+      .from(summaryCards)
+      .innerJoin(lessons, eq(summaryCards.lessonId, lessons.id))
+      .innerJoin(degrees, eq(lessons.degreeId, degrees.id))
+      .limit(200),
+  ]);
+
+  const quote =
+    concRows.length > 0 ? concRows[daySeed % concRows.length] : null;
+  const principle =
+    sumRows.length > 0 ? sumRows[(daySeed * 7) % sumRows.length] : null;
+
+  return { quote, principle };
+}
+
 export interface SearchOptions {
   query: string;
   degreeSlug?: string;

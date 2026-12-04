@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Network, Quote, Search } from "lucide-react";
+import { ArrowRight, BookOpen, LayoutGrid, Network, Quote, Search, Sparkles } from "lucide-react";
+import { ConstellationSvg } from "./ConstellationSvg";
 import { cn } from "@/lib/utils";
 
 export interface GraphConcept {
@@ -62,6 +63,7 @@ export function KnowledgeGraphClient({
   initialConceptSlug?: string;
 }) {
   const [tab, setTab] = useState<"spiral" | "thinkers">("spiral");
+  const [graphView, setGraphView] = useState<"constellation" | "grid">("constellation");
   const [selectedSlug, setSelectedSlug] = useState(
     initialConceptSlug && concepts.some((c) => c.slug === initialConceptSlug)
       ? initialConceptSlug
@@ -154,70 +156,108 @@ export function KnowledgeGraphClient({
       {tab === "spiral" ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Left: Concept Constellation Selector */}
-          <div className="space-y-4 lg:col-span-5">
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setCategoryFilter("all")}
-                className={cn(
-                  "rounded-full px-3 py-1 text-xs font-medium",
-                  categoryFilter === "all"
-                    ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
-                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
-                )}
-              >
-                All
-              </button>
-              {categories.map((cat) => (
+          <div className="space-y-4 lg:col-span-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 <button
-                  key={cat}
                   type="button"
-                  onClick={() => setCategoryFilter(cat)}
+                  onClick={() => setCategoryFilter("all")}
                   className={cn(
                     "rounded-full px-3 py-1 text-xs font-medium",
-                    categoryFilter === cat
+                    categoryFilter === "all"
                       ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
                       : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                   )}
                 >
-                  {cat}
+                  All
                 </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-              {visibleConcepts.map((c) => {
-                const count = edgeCountByConceptId.get(c.id) ?? 0;
-                const active = activeConcept?.slug === c.slug;
-                const dotColor = CATEGORY_COLORS[c.category] ?? "#0F766E";
-                return (
+                {categories.map((cat) => (
                   <button
-                    key={c.id}
+                    key={cat}
                     type="button"
-                    onClick={() => setSelectedSlug(c.slug)}
+                    onClick={() => setCategoryFilter(cat)}
                     className={cn(
-                      "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition",
-                      active
-                        ? "border-[var(--accent-gold)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--accent-gold)]"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                      "rounded-full px-3 py-1 text-xs font-medium",
+                      categoryFilter === cat
+                        ? "bg-[var(--text-primary)] text-[var(--bg-canvas)]"
+                        : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                     )}
                   >
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: dotColor }}
-                    />
-                    <span>{c.term}</span>
-                    <span className="font-mono-tech text-[10px] text-[var(--text-muted)]">
-                      {count}
-                    </span>
+                    {cat}
                   </button>
-                );
-              })}
+                ))}
+              </div>
+
+              <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setGraphView("constellation")}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium",
+                    graphView === "constellation"
+                      ? "bg-[var(--bg-elevated)] text-[var(--accent-gold)]"
+                      : "text-[var(--text-muted)]"
+                  )}
+                >
+                  <Sparkles className="h-3 w-3" /> Map
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGraphView("grid")}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium",
+                    graphView === "grid"
+                      ? "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                      : "text-[var(--text-muted)]"
+                  )}
+                >
+                  <LayoutGrid className="h-3 w-3" /> Pills
+                </button>
+              </div>
             </div>
+
+            {graphView === "constellation" ? (
+              <ConstellationSvg
+                concepts={visibleConcepts}
+                edges={edges}
+                selectedSlug={selectedSlug}
+                onSelectSlug={setSelectedSlug}
+              />
+            ) : (
+              <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+                {visibleConcepts.map((c) => {
+                  const count = edgeCountByConceptId.get(c.id) ?? 0;
+                  const active = activeConcept?.slug === c.slug;
+                  const dotColor = CATEGORY_COLORS[c.category] ?? "#0F766E";
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setSelectedSlug(c.slug)}
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition",
+                        active
+                          ? "border-[var(--accent-gold)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--accent-gold)]"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                      )}
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: dotColor }}
+                      />
+                      <span>{c.term}</span>
+                      <span className="font-mono-tech text-[10px] text-[var(--text-muted)]">
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Right: Spiral Curriculum Thread */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             {activeConcept && (
               <div className="space-y-5">
                 <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6">

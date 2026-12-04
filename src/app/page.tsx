@@ -1,5 +1,6 @@
 import {
   getCurriculumStats,
+  getDailyIllumination,
   getSectionsWithDegrees,
 } from "@/db/queries";
 import { SanctumDashboard } from "@/components/journey/SanctumDashboard";
@@ -7,10 +8,17 @@ import { SanctumDashboard } from "@/components/journey/SanctumDashboard";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [sections, stats] = await Promise.all([
+  const [sections, stats, dailyIllumination] = await Promise.all([
     getSectionsWithDegrees(),
     getCurriculumStats(),
+    getDailyIllumination(),
   ]);
 
-  return <SanctumDashboard sections={sections} stats={stats} />;
+  return (
+    <SanctumDashboard
+      sections={sections}
+      stats={stats}
+      dailyIllumination={dailyIllumination}
+    />
+  );
 }
