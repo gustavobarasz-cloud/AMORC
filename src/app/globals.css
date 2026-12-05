@@ -212,7 +212,7 @@ body {
   background-image: url("/art/fama-fraktur-1615.jpg");
   background-size: 420px auto;
   background-position: left center;
-  opacity: 0.1;
+  opacity: 0.07;
   mix-blend-mode: multiply;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);

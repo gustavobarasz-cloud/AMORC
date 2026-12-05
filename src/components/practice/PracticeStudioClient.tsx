@@ -17,6 +17,8 @@ import { ALL_LABS } from "@/lib/labs-registry";
 import { MeditationTimer } from "./MeditationTimer";
 import { SummaryFlashcards, type SummaryCardItem } from "./SummaryFlashcards";
 import { cn } from "@/lib/utils";
+import { PLATE_BY_ID } from "@/art/plates";
+import { PlateImage } from "@/components/art/PlateArt";
 
 export interface PracticeItem {
   id: string;
@@ -104,15 +106,27 @@ export function PracticeStudioClient({
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="border-b border-[var(--border-subtle)] pb-6">
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+        <div className="grid gap-6 md:grid-cols-12 md:items-center">
+        <div className="md:col-span-7 md:order-1 order-2">
+        <span className="font-fell-sc text-sm tracking-[0.18em] text-[var(--rubric,var(--accent-primary))]">
           Experiential Alchemy
         </span>
-        <h1 className="font-display mt-1.5 text-3xl font-semibold text-[var(--text-primary)] sm:text-4xl">
+        <h1 className="font-display rubric-first mt-1.5 text-3xl font-semibold text-[var(--text-primary)] sm:text-4xl">
           Practice Studio &amp; Interactive Labs
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
           Every meditation, vowel intonation, home experiment, and practical application across all 10 Degrees — paired with a Sanctum Timer, Spaced-Repetition Deck, and Interactive Labs.
         </p>
+        </div>
+        <div className="order-1 md:order-2 md:col-span-5">
+          <PlateImage
+            plate={PLATE_BY_ID["gemini-6-loggia"]}
+            ray
+            eager
+            caption="The Loggia of Practice · Plate VI"
+          />
+        </div>
+        </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
           {[

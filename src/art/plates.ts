@@ -92,12 +92,16 @@ export const PLATES: Plate[] = [
     work: "Plate VI",
     role: "hero",
     print: "multiply",
+    file: "/art/gemini-plate-6-loggia.jpg",
+    width: 1181,
+    height: 951,
+    focal: { x: 0.5, y: 0.52 },
     usedIn: ["Practice sessions"],
-    status: "planned",
+    status: "live",
     prompt:
       WONDER_HAND +
       "Scene: inside a vast open loggia in strict one-point perspective. A chequered floor converges to a central vanishing point; slender columns and round arches line both sides; through the far arch, a sunlit sky. A few small geometric solids float in the air near the edges. The whole centre of the image, from floor to ceiling, is kept nearly empty and light. Lightly drawn, airy and low in contrast. Landscape 5:4.",
-    notes: "Fludd's macrocosm stands in until this is painted.",
+    notes: "Painted in Gemini; the empty centre carries the session timer.",
   },
   {
     id: "gemini-7-tenth-temple",
@@ -344,8 +348,8 @@ export const PLATES: Plate[] = [
   // ——— Historical: Splendor Solis (Wellcome photographs of Harley MS 3469) ———
   ...(
     [
-      ["splendor-sun-moon", "Sun and Moon: the King and Queen", 800, 1123, "Third Degree chamber"],
-      ["splendor-adept", "The Adept with the Vessel of Hermes", 800, 1262, "Sixth Degree chamber"],
+      ["splendor-sun-moon", "Sun and Moon: the King and Queen", 800, 1110, "Third Degree chamber"],
+      ["splendor-adept", "The Adept with the Vessel of Hermes", 800, 1259, "Sixth Degree chamber"],
       ["splendor-blue-queen", "The Queen in the Crowned Flask", 800, 1510, "Seventh Degree chamber"],
       ["splendor-golden-prince", "The Prince Clad in Gold", 800, 1302, "Eighth Degree chamber"],
       ["splendor-red-king", "The Red King in the Crowned Flask", 800, 1495, "Ninth Degree chamber"],
