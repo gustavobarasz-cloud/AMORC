@@ -26,6 +26,7 @@ import { getLabsForLessonSlug } from "@/lib/labs-registry";
 import { useSanctumPreferences } from "@/components/layout/ThemeProvider";
 import { GlossaryHighlighter, type GlossaryConcept } from "./GlossaryHighlighter";
 import { DiagramLightbox } from "./DiagramLightbox";
+import { DiamondRule, Headpiece } from "@/components/art/PlateArt";
 import { RitualPreludeDrawer } from "./RitualPreludeDrawer";
 import { CeremonialScriptView } from "./CeremonialScriptView";
 import { TimeCapsuleDrawer } from "./TimeCapsuleDrawer";
@@ -297,6 +298,8 @@ export function ReaderShell({
   );
   const practicalBlocks = teachingBlocks.filter((b) => b.part === "practical_app");
   const coreTeachingBlocks = teachingBlocks.filter((b) => b.part !== "practical_app");
+  const firstProseBlockId =
+    coreTeachingBlocks.find((b) => b.blockType === "paragraph" && /^[A-Za-z]/.test(b.contentMd.trim()) && b.contentMd.trim().length > 80)?.id ?? null;
 
   // Narration chunks for Listen mode
   const narrationChunks: NarrationChunk[] = useMemo(() => {
@@ -591,9 +594,12 @@ export function ReaderShell({
             </span>
           </div>
 
-          <h1 className="font-display mt-3 text-3xl font-semibold leading-tight text-[var(--text-primary)] sm:text-4xl">
+          <Headpiece className="mt-5" />
+          <div className="mt-4 text-center font-fraktur text-xl text-[var(--rubric)]">{lesson.numberLabel}</div>
+          <h1 className="font-display mt-2 text-center text-3xl leading-tight text-[var(--text-primary)] [text-wrap:balance] sm:text-4xl">
             {lesson.title}
           </h1>
+          <DiamondRule className="mx-auto mt-5 max-w-xs" />
 
           {isManifesto && (
             <p className="mt-2 text-xs text-[var(--text-secondary)]">
@@ -925,7 +931,7 @@ export function ReaderShell({
                       key={b.id}
                       data-block-id={b.id}
                       className={cn(
-                        "font-display pt-4 text-2xl font-semibold tracking-tight text-[var(--text-primary)]",
+                        "fraktur-band rubric-first font-display pt-4 text-2xl tracking-tight text-[var(--text-primary)]",
                         isSpoken && "rounded-lg bg-[var(--highlight-gold)]/30 px-2"
                       )}
                     >
@@ -990,6 +996,7 @@ export function ReaderShell({
                     data-block-id={b.id}
                     className={cn(
                       "whitespace-pre-line transition rounded-lg",
+                      b.id === firstProseBlockId && "illuminated-first",
                       isSpoken &&
                         "border-l-4 border-[var(--accent-gold)] bg-[var(--highlight-gold)]/20 pl-3 py-1"
                     )}
@@ -1008,6 +1015,7 @@ export function ReaderShell({
                   {lesson.signoff}
                 </div>
               )}
+              <Headpiece flip className="mt-10 max-w-[240px]" />
 
               {/* Embedded Interactive Labs */}
               {matchedLabs.length > 0 && (

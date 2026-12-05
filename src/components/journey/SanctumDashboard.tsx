@@ -22,6 +22,8 @@ import { getVaultDb } from "@/lib/client-db";
 import { ALL_LABS } from "@/lib/labs-registry";
 import { useSanctumPreferences } from "@/components/layout/ThemeProvider";
 import { cn } from "@/lib/utils";
+import { PLATE_BY_ID } from "@/art/plates";
+import { PlateImage } from "@/components/art/PlateArt";
 
 export interface DashboardDegreeItem {
   id: string;
@@ -246,27 +248,21 @@ export function SanctumDashboard({
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
       {/* Hero Sanctum Header */}
       <section className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10">
-        {/* Sacred Geometry Ambient SVG Backdrop */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 400 400"
-          className="pointer-events-none absolute -right-20 -top-20 h-96 w-96 opacity-[0.06] text-[var(--accent-gold)]"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.2"
-        >
-          <circle cx="200" cy="200" r="160" />
-          <circle cx="200" cy="200" r="112" />
-          <polygon points="200,40 340,280 60,280" />
-          <polygon points="200,360 340,120 60,120" />
-          <rect x="88" y="88" width="224" height="224" />
-        </svg>
 
-        <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="space-y-5 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-gold)]/40 bg-[var(--bg-elevated)] px-3.5 py-1 text-xs font-medium tracking-wider uppercase text-[var(--accent-gold)]">
-              <Compass className="h-3.5 w-3.5" />
-              Rosicrucian Digital Sanctum
+        <div className="relative grid gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5">
+            <PlateImage
+              plate={PLATE_BY_ID["collegium-1618"]}
+              ray
+              eager
+              caption="Collegium Fraternitatis · from the Speculum Sophicum, 1618"
+            />
+          </div>
+          <div className="space-y-8 lg:col-span-7">
+          <div className="space-y-5">
+            <div className="font-fell-sc text-xl tracking-wide text-[var(--text-primary)]">
+              <span className="text-[1.6em] leading-none text-[var(--rubric)]">S</span>anctum
+              <span className="ml-3 font-display text-sm italic tracking-normal text-[var(--text-muted)]">the Work begins in light</span>
             </div>
             <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-[var(--text-primary)] sm:text-5xl">
               Know thyself, and thou shalt know the universe.
@@ -314,7 +310,7 @@ export function SanctumDashboard({
           </div>
 
           {/* Continue Reading Card */}
-          <div className="lg:col-span-5">
+          <div>
             {continueLesson ? (
               <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
@@ -374,6 +370,7 @@ export function SanctumDashboard({
                 Curriculum loading...
               </div>
             )}
+          </div>
           </div>
         </div>
       </section>

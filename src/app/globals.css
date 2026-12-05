@@ -2,22 +2,26 @@
 
 :root,
 [data-theme="parchment"] {
-  --bg-canvas: #faf7f0;
-  --bg-surface: #f4efe4;
-  --bg-elevated: #ffffff;
-  --bg-subtle: #ebe3d3;
-  --text-primary: #1f1d1a;
-  --text-secondary: #534c43;
-  --text-muted: #787066;
-  --border-subtle: #e2d8c5;
-  --border-strong: #c8bba4;
-  --accent-gold: #b8860b;
-  --accent-primary: #0f766e;
-  --degree-accent: #0f766e;
-  --highlight-gold: rgba(234, 179, 8, 0.25);
-  --highlight-teal: rgba(20, 184, 166, 0.22);
-  --highlight-violet: rgba(139, 92, 246, 0.22);
-  --highlight-rose: rgba(244, 63, 94, 0.22);
+  /* Rubedo vellum: iron-gall ink, red rubric and gold leaf on warm vellum */
+  --bg-canvas: #f3ead7;
+  --bg-surface: #f8f1e2;
+  --bg-elevated: #fcf7ec;
+  --bg-subtle: #eadcc0;
+  --text-primary: #241a12;
+  --text-secondary: #4e3f2f;
+  --text-muted: #6b5843;
+  --border-subtle: #dccba8;
+  --border-strong: #c2ab82;
+  --accent-gold: #8a6516;
+  --accent-primary: #a3301a;
+  --degree-accent: #a3301a;
+  --leaf-gold: #c9972f;
+  --rubric: #a3301a;
+  --ink: #2a1d14;
+  --highlight-gold: rgba(214, 170, 70, 0.32);
+  --highlight-teal: rgba(43, 76, 155, 0.18);
+  --highlight-violet: rgba(124, 58, 237, 0.18);
+  --highlight-rose: rgba(163, 48, 26, 0.18);
 }
 
 [data-theme="sepia"] {
@@ -75,6 +79,14 @@ body {
   font-family: var(--font-display), Georgia, serif;
 }
 
+.font-fraktur {
+  font-family: var(--font-fraktur), "Old English Text MT", serif;
+}
+
+.font-fell-sc {
+  font-family: var(--font-fell-sc), var(--font-display), Georgia, serif;
+}
+
 .font-serif-reading {
   font-family: var(--font-serif), Georgia, serif;
 }
@@ -94,4 +106,126 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
   border-radius: 9999px;
+}
+
+/* ——— Rubedo art primitives ——— */
+[data-theme="parchment"] body {
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 250, 235, 0.7), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(201, 151, 47, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Engravings are printed into the paper, so the plate's white becomes the page. */
+.ink-print {
+  mix-blend-mode: multiply;
+}
+
+/* A printed copperplate: a pressed plate-mark around the image. */
+.plate-mark {
+  padding: 10px;
+  background: var(--bg-canvas);
+  box-shadow:
+    inset 0 0 0 1px var(--border-strong),
+    inset 0 0 0 9px var(--bg-canvas),
+    inset 0 0 0 10px var(--border-subtle),
+    0 14px 32px rgba(90, 60, 20, 0.12);
+}
+
+.gold-leaf {
+  background-image: linear-gradient(110deg, #d9ae4e 0%, #f3d88c 25%, #c9972f 50%, #f3d88c 75%, #d9ae4e 100%);
+  background-size: 200% 100%;
+  box-shadow:
+    inset 0 0 0 1px #8a6516,
+    inset 0 0 0 4px rgba(255, 248, 225, 0.5),
+    inset 0 0 0 5px #8a6516;
+  animation: sanctum-leaf 7s linear infinite;
+}
+
+.sanctum-ray {
+  background: linear-gradient(to bottom, rgba(233, 199, 102, 0), rgba(217, 174, 78, 0.95));
+  animation: sanctum-breathe 4.5s ease-in-out infinite;
+}
+
+.sanctum-glint {
+  background: radial-gradient(circle, rgba(242, 207, 106, 0.85), rgba(242, 207, 106, 0) 70%);
+  animation: sanctum-breathe 4.5s ease-in-out infinite;
+}
+
+.sanctum-flame {
+  transform-origin: 50% 100%;
+  animation: sanctum-flicker 2.3s ease-in-out infinite;
+}
+
+.sanctum-flame-glow {
+  background: radial-gradient(circle, rgba(246, 212, 122, 0.7), rgba(246, 212, 122, 0) 70%);
+  animation: sanctum-breathe 3.5s ease-in-out infinite;
+}
+
+@keyframes sanctum-leaf {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+@keyframes sanctum-breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@keyframes sanctum-flicker {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(0.94, 1.07); }
+  60% { transform: scale(1.04, 0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-leaf,
+  .sanctum-ray,
+  .sanctum-glint,
+  .sanctum-flame,
+  .sanctum-flame-glow {
+    animation: none;
+  }
+}
+
+/* IM Fell has a single weight: never fake a bold. */
+.font-display,
+.font-fell-sc,
+.font-fraktur {
+  font-synthesis-weight: none;
+}
+
+/* ——— Reading page: rubrics, Fraktur bands, illuminated first letter ——— */
+.rubric-first::first-letter {
+  color: var(--rubric);
+}
+
+.fraktur-band {
+  position: relative;
+  isolation: isolate;
+}
+.fraktur-band::before {
+  content: "";
+  position: absolute;
+  inset: -0.4rem -1.2rem -0.6rem;
+  z-index: -1;
+  background-image: url("/art/fama-fraktur-1615.jpg");
+  background-size: 420px auto;
+  background-position: left center;
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+}
+
+.illuminated-first::first-letter {
+  float: left;
+  margin: 0.32em 0.6rem 0 0;
+  padding: 0.18em 0.22em 0.1em;
+  font-family: var(--font-fraktur), serif;
+  font-size: 3.3em;
+  line-height: 0.82;
+  color: #8e2412;
+  background-image: linear-gradient(110deg, #d9ae4e 0%, #f3d88c 25%, #c9972f 50%, #f3d88c 75%, #d9ae4e 100%);
+  box-shadow: inset 0 0 0 1px #8a6516;
 }

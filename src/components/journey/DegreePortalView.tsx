@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { getVaultDb } from "@/lib/client-db";
 import { getLabsForLessonSlug } from "@/lib/labs-registry";
+import { ChamberHero } from "@/components/art/ChamberHero";
 
 export interface DegreePortalLesson {
   id: string;
@@ -89,26 +90,12 @@ export function DegreePortalView({ degree }: DegreePortalProps) {
 
       {/* Degree Portal Banner */}
       <div className="mt-4 overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="h-2 w-full" style={{ backgroundColor: degree.accentColor }} />
-        <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-12 md:items-center">
-          <div className="md:col-span-3 flex justify-center">
-            {degree.emblemPath ? (
-              <img
-                src={degree.emblemPath}
-                alt={degree.title}
-                className="max-h-64 rounded-xl border border-[var(--border-strong)] bg-white shadow-md"
-              />
-            ) : (
-              <div
-                className="flex h-48 w-36 items-center justify-center rounded-xl text-white shadow-md"
-                style={{ backgroundColor: degree.accentColor }}
-              >
-                <ScrollText className="h-12 w-12" />
-              </div>
-            )}
+        <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-12 md:items-start">
+          <div className="md:col-span-5">
+            <ChamberHero degreeSlug={degree.slug} emblemPath={degree.emblemPath} emblemAlt={`${degree.title} emblem`} />
           </div>
 
-          <div className="space-y-3 md:col-span-9">
+          <div className="space-y-3 md:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="rounded-full px-3 py-0.5 text-xs font-semibold text-white"
@@ -123,8 +110,9 @@ export function DegreePortalView({ degree }: DegreePortalProps) {
               )}
             </div>
 
-            <h1 className="font-display text-3xl font-semibold text-[var(--text-primary)] sm:text-4xl">
-              {degree.title}
+            <h1 className="font-display text-4xl leading-tight text-[var(--text-primary)] sm:text-5xl">
+              <span className="text-[var(--rubric)]">{degree.title.charAt(0)}</span>
+              {degree.title.slice(1)}
             </h1>
             {degree.motto && (
               <p className="font-serif-reading italic text-base text-[var(--accent-gold)]">

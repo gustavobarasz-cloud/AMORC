@@ -9,6 +9,7 @@ import {
   Sparkles,
   NotebookPen,
   Network,
+  Palette,
   Search,
   Sun,
   Moon,
@@ -27,10 +28,11 @@ const NAV_ITEMS = [
   { href: "/practice", label: "Practice", icon: Sparkles },
   { href: "/notebook", label: "Notebook", icon: NotebookPen },
   { href: "/graph", label: "Knowledge Graph", icon: Network },
+  { href: "/atelier", label: "Atelier", icon: Palette },
 ];
 
 const THEMES: { id: SanctumTheme; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "parchment", label: "Parchment", icon: Sun },
+  { id: "parchment", label: "Rubedo vellum", icon: Sun },
   { id: "sepia", label: "Sepia", icon: ScrollText },
   { id: "midnight", label: "Midnight", icon: Moon },
 ];

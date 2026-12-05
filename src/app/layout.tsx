@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import {
-  Cormorant_Garamond,
+  IM_Fell_English,
+  IM_Fell_English_SC,
+  UnifrakturMaguntia,
   Newsreader,
   Inter,
   JetBrains_Mono,
@@ -9,10 +11,23 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { TopNav } from "@/components/layout/TopNav";
 
-const cormorant = Cormorant_Garamond({
+const fell = IM_Fell_English({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400",
+  style: ["normal", "italic"],
   variable: "--font-display",
+});
+
+const fellSC = IM_Fell_English_SC({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-fell-sc",
+});
+
+const fraktur = UnifrakturMaguntia({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-fraktur",
 });
 
 const newsreader = Newsreader({
@@ -53,7 +68,7 @@ export default function RootLayout({
       lang="en"
       data-theme="parchment"
       suppressHydrationWarning
-      className={`${cormorant.variable} ${newsreader.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${fell.variable} ${fellSC.variable} ${fraktur.variable} ${newsreader.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased selection:bg-[var(--highlight-gold)]">
         <ThemeProvider>
