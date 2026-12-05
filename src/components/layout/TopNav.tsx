@@ -9,6 +9,7 @@ import {
   Sparkles,
   NotebookPen,
   Network,
+  LibraryBig,
   Palette,
   Search,
   Sun,
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { href: "/practice", label: "Practice", icon: Sparkles },
   { href: "/notebook", label: "Notebook", icon: NotebookPen },
   { href: "/graph", label: "Knowledge Graph", icon: Network },
+  { href: "/library", label: "Library", icon: LibraryBig },
   { href: "/atelier", label: "Atelier", icon: Palette },
 ];
 
@@ -67,16 +69,16 @@ export function TopNav() {
               </svg>
             </div>
             <div className="leading-tight">
-              <span className="font-display block text-lg font-semibold tracking-wide text-[var(--text-primary)]">
+              <span className="font-display block whitespace-nowrap text-lg font-semibold tracking-wide text-[var(--text-primary)]">
                 Digital Sanctum
               </span>
-              <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--text-muted)]">
+              <span className="block whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--text-muted)]">
                 AMORC Study Archive
               </span>
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-0.5 md:flex">
             {NAV_ITEMS.map((item) => {
               const active =
                 item.href === "/"
@@ -87,7 +89,7 @@ export function TopNav() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition",
+                    "flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-medium transition",
                     active
                       ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
@@ -106,8 +108,8 @@ export function TopNav() {
               className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-muted)] lg:inline">
+              <span className="hidden xl:inline">Search</span>
+              <kbd className="hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-muted)] 2xl:inline">
                 Ctrl K
               </kbd>
             </button>

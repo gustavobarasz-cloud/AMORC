@@ -11,7 +11,6 @@ import {
   Clock,
   FileText,
   Flame,
-  ScrollText,
   Sparkles,
 } from "lucide-react";
 import { getVaultDb } from "@/lib/client-db";
@@ -47,6 +46,13 @@ export interface DegreePortalProps {
     practiceCount: number;
     lessons: DegreePortalLesson[];
   };
+  libraryLinks?: {
+    itemSlug: string;
+    itemTitle: string;
+    leafNo: number;
+    conceptTerm: string;
+    excerpt: string;
+  }[];
 }
 
 const ARCHETYPE_GROUPS: { key: string; label: string; match: (a: string) => boolean }[] = [
@@ -58,7 +64,7 @@ const ARCHETYPE_GROUPS: { key: string; label: string; match: (a: string) => bool
   { key: "guides", label: "Guides, Transcripts & Reference", match: (a) => !["initiation", "ritual_oath", "monograph", "monograph_bundle", "mandamus", "psychic_awakening", "analytical_series", "manifesto", "fragment"].includes(a) },
 ];
 
-export function DegreePortalView({ degree }: DegreePortalProps) {
+export function DegreePortalView({ degree, libraryLinks = [] }: DegreePortalProps) {
   const progressRows = useLiveQuery(
     async () => {
       try {
@@ -217,6 +223,47 @@ export function DegreePortalView({ degree }: DegreePortalProps) {
           );
         })}
       </div>
+
+      {libraryLinks.length > 0 && (
+        <section className="mt-12 border-t border-[var(--border-subtle)] pt-8">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="font-fell-sc text-sm tracking-[0.18em] text-[var(--rubric,var(--accent-primary))]">
+                From the Historical Library
+              </span>
+              <h2 className="font-display rubric-first mt-1 text-2xl font-semibold text-[var(--text-primary)]">
+                The old texts on this Degree
+              </h2>
+            </div>
+            <Link
+              href="/library"
+              className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              Enter the Library <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <ul className="mt-5 space-y-3">
+            {libraryLinks.map((l) => (
+              <li key={`${l.itemSlug}-${l.leafNo}`}>
+                <Link
+                  href={`/library/${l.itemSlug}?leaf=${l.leafNo}`}
+                  className="group block rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 transition hover:border-[var(--accent-gold)]"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-display text-base text-[var(--text-primary)] group-hover:text-[var(--accent-gold)]">
+                      {l.itemTitle}
+                    </span>
+                    <span className="font-fell-sc text-xs tracking-wider text-[var(--text-muted)]">
+                      {l.conceptTerm} · leaf {l.leafNo}
+                    </span>
+                  </div>
+                  <p className="mt-2 font-serif-reading text-sm leading-relaxed text-[var(--text-secondary)]">{l.excerpt}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -341,7 +341,7 @@ export const PLATES: Plate[] = [
     rights: "Public Domain Mark 1.0",
     role: "figure",
     print: "multiply",
-    usedIn: ["Reader: First Atrium figures"],
+    usedIn: ["Reader: First Atrium figures", "Historical Library room"],
     status: "live",
   },
 

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDegreeBySlug } from "@/db/queries";
 import { DegreePortalView } from "@/components/journey/DegreePortalView";
+import { getLibraryLinksForDegree } from "@/db/library";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function DegreePortalPage({
   const { degreeSlug } = await params;
   const deg = await getDegreeBySlug(degreeSlug);
   if (!deg) notFound();
+  const libraryLinks = await getLibraryLinksForDegree(deg.id);
 
   return (
     <DegreePortalView
@@ -29,6 +31,7 @@ export default async function DegreePortalPage({
         practiceCount: deg.practiceCount,
         lessons: deg.lessons,
       }}
+      libraryLinks={libraryLinks}
     />
   );
 }

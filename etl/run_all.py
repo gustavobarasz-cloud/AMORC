@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from build_db import build_database
+from build_library import build_library
 from sync_gdrive import sync_all
 
 
@@ -15,6 +16,7 @@ def main() -> None:
     if not args.skip_sync:
         sync_all()
     stats = build_database()
+    build_library()
     if stats["failures"] > 0 or stats["empty_lessons"] > 0:
         raise SystemExit(1)
 
